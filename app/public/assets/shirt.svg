@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 520">
+  <!-- oxford shirt, flat garment illustration -->
+  <path d="M140 60 L84 84 L52 176 L102 192 L108 150 L108 452 C108 462 114 466 124 466 L276 466 C286 466 292 462 292 452 L292 150 L298 192 L348 176 L316 84 L260 60 L226 88 L174 88 Z" fill="#2e7d6b"/>
+  <path d="M174 88 L200 118 L226 88 L214 76 L200 92 L186 76 Z" fill="#256657"/>
+  <rect x="193" y="118" width="14" height="330" rx="4" fill="#256657"/>
+  <circle cx="200" cy="150" r="5" fill="#e8e4dc"/><circle cx="200" cy="200" r="5" fill="#e8e4dc"/>
+  <circle cx="200" cy="250" r="5" fill="#e8e4dc"/><circle cx="200" cy="300" r="5" fill="#e8e4dc"/>
+  <circle cx="200" cy="350" r="5" fill="#e8e4dc"/><circle cx="200" cy="400" r="5" fill="#e8e4dc"/>
+  <rect x="126" y="300" width="44" height="52" rx="4" fill="#256657" opacity="0.55"/>
+</svg>

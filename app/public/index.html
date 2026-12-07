@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PasUkuran — Bandingkan Dua Ukuran Sebelum Membeli</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">Pas<span>Ukuran</span></span>
+    <span class="tagline">Bandingkan dua ukuran. Beli yang pas.</span>
+  </div>
+  <span id="modeBadge" class="badge badge-mock">Mode: …</span>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab active" data-tab="belanja" role="tab">Belanja — Banding Ukuran</button>
+  <button class="tab" data-tab="retailer" role="tab">Retailer — Risiko Retur</button>
+  <button class="tab" data-tab="cara" role="tab">Cara Kerja &amp; API</button>
+</nav>
+
+<main>
+  <!-- ============ TAB BELANJA ============ -->
+  <section id="tab-belanja" class="panel active">
+    <div class="grid">
+      <div class="card controls">
+        <h2>1 · Pilih produk</h2>
+        <div id="garmentList" class="garment-list"></div>
+
+        <h2>2 · Foto &amp; ukuran tubuhmu</h2>
+        <label class="field">Preset tubuh
+          <select id="bodyPreset"></select>
+        </label>
+        <div class="measure-grid">
+          <label class="field">Dada (cm)<input type="number" id="mChest" step="0.5" min="50" max="200"></label>
+          <label class="field">Pinggang (cm)<input type="number" id="mWaist" step="0.5" min="40" max="200"></label>
+          <label class="field">Bahu (cm)<input type="number" id="mShoulder" step="0.5" min="25" max="90"></label>
+          <label class="field">Panjang badan (cm)<input type="number" id="mLength" step="0.5" min="40" max="120"></label>
+        </div>
+        <label class="field">Foto diri (opsional — kosongkan untuk model contoh)
+          <input type="file" id="photoInput" accept="image/*">
+        </label>
+        <label class="consent"><input type="checkbox" id="consentBox">
+          Saya menyetujui foto ini dipakai untuk try-on di PasUkuran.</label>
+
+        <h2>3 · Dua ukuran yang dibandingkan</h2>
+        <div class="size-pick">
+          <label class="field">Ukuran A<select id="sizeA"></select></label>
+          <span class="vs">vs</span>
+          <label class="field">Ukuran B<select id="sizeB"></select></label>
+        </div>
+        <button id="compareBtn" class="primary" disabled>Bandingkan Dua Ukuran</button>
+        <p class="hint">Tombol aktif setelah persetujuan foto dicentang.</p>
+      </div>
+
+      <div class="card results">
+        <h2>Hasil perbandingan</h2>
+        <div id="emptyState" class="empty">Belum ada perbandingan. Pilih produk, centang persetujuan, lalu klik tombol bandingkan.</div>
+        <div id="compareWrap" class="compare-wrap hidden">
+          <div class="side">
+            <canvas id="canvasA" width="400" height="520"></canvas>
+            <div id="scoreA"></div>
+          </div>
+          <div class="side">
+            <canvas id="canvasB" width="400" height="520"></canvas>
+            <div id="scoreB"></div>
+          </div>
+        </div>
+        <div id="recommendation" class="recommendation hidden"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAB RETAILER ============ -->
+  <section id="tab-retailer" class="panel">
+    <div class="card">
+      <h2>Panel Risiko Retur per Produk &amp; Ukuran <span class="demo-tag">data demo</span></h2>
+      <p class="hint">Agregat sesi try-on PasUkuran: ukuran dengan banyak sesi skor fit rendah terbukti paling sering diretur.
+      Arahkan pembeli ke ukuran berskor tinggi = retur turun sebelum terjadi.</p>
+      <div class="table-wrap">
+        <table id="riskTable">
+          <thead><tr><th>Produk</th><th>Ukuran</th><th>Sesi</th><th>Sesi skor fit &lt; 70</th><th>Tingkat retur</th><th>Risiko</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Kalkulator Estimasi Penghematan Retur</h2>
+      <div class="measure-grid">
+        <label class="field">Order per bulan<input type="number" id="cOrders" value="10000" min="0"></label>
+        <label class="field">Tingkat retur saat ini (%)<input type="number" id="cReturnRate" value="24" step="0.5" min="0" max="100"></label>
+        <label class="field">Porsi retur karena ukuran (%)<input type="number" id="cSizeShare" value="65" step="1" min="0" max="100"></label>
+        <label class="field">Retur ukuran yang bisa dicegah skor fit (%)<input type="number" id="cEffect" value="30" step="1" min="0" max="100"></label>
+        <label class="field">Biaya rata-rata per retur ($)<input type="number" id="cCost" value="8" step="0.5" min="0"></label>
+      </div>
+      <div id="calcOut" class="calc-out"></div>
+      <p class="hint">Rumus: retur dicegah/bulan = order × tingkat retur × porsi ukuran × efektivitas. Penghematan = retur dicegah × biaya per retur. Semua angka dihitung lokal &amp; deterministik.</p>
+    </div>
+  </section>
+
+  <!-- ============ TAB CARA KERJA ============ -->
+  <section id="tab-cara" class="panel">
+    <div class="card prose">
+      <h2>Cara kerja PasUkuran</h2>
+      <ol>
+        <li>Pembeli memilih produk, memberi foto diri (dengan persetujuan) dan ukuran tubuh.</li>
+        <li>Dua ukuran dirender berdampingan lewat <b>Clothsy AI try-on API</b> (adapter server-side; kunci API tidak pernah ada di browser).</li>
+        <li><b>Skor Keyakinan Ukuran</b> dihitung deterministik dari selisih ukuran garment vs tubuh per zona (dada, pinggang, bahu, panjang) — tanpa LLM, tanpa acak: input sama, skor sama.</li>
+        <li>Retailer melihat risiko retur per ukuran dan proyeksi penghematan bila pembeli diarahkan ke ukuran berskor tinggi.</li>
+      </ol>
+      <h2>Status adapter</h2>
+      <p id="adapterStatus">Memeriksa…</p>
+      <p>Mode <b>mock</b> memakai stand-in lokal deterministik (komposit kanvas berlabel ukuran) dan <b>tidak membakar kredit API</b>.
+      Saat kunci Clothsy tiba, server membaca <code>CLOTHSY_API_KEY</code> dari environment dan adapter otomatis beralih ke mode real — perubahan hanya di folder <code>app/adapter/</code>.</p>
+      <h2>Anggaran kredit API</h2>
+      <p>Total 100 kredit try-on: maksimal 15–20 untuk pengujian kami + rekaman demo; 80+ dicadangkan untuk pengujian juri.
+      Setiap pemakaian dicatat di <code>KREDIT_LOG.md</code>. Status saat ini: kunci <b>belum tiba</b>, terpakai 0.</p>
+    </div>
+  </section>
+</main>
+
+<footer>PasUkuran · HackTheFashion Global'26 (Devpost) · Track: Try-On Commerce · Prototipe adapter/mock</footer>
+
+<script src="/fitScore.js"></script>
+<script src="/data.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

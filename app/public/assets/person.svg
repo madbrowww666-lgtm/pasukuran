@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 520">
+  <rect width="400" height="520" fill="#e8e4dc"/>
+  <rect y="470" width="400" height="50" fill="#d8d2c6"/>
+  <!-- sample person silhouette (placeholder, consenting demo model) -->
+  <circle cx="200" cy="86" r="40" fill="#b9ac9c"/>
+  <path d="M200 126 c-46 0 -74 22 -78 62 l-10 118 c-1 14 8 22 18 22 l16 0 6 128 c1 12 10 18 20 18 l18 0 c8 0 12 -6 12 -14 l4 -96 4 96 c0 8 4 14 12 14 l18 0 c10 0 19 -6 20 -18 l6 -128 16 0 c10 0 19 -8 18 -22 l-10 -118 c-4 -40 -32 -62 -78 -62 z" fill="#c4b8a8"/>
+  <text x="200" y="505" font-family="sans-serif" font-size="13" fill="#8a8175" text-anchor="middle">Foto model contoh (placeholder)</text>
+</svg>

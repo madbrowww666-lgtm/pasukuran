@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 520">
+  <!-- denim jacket, flat garment illustration -->
+  <path d="M138 58 L80 82 L46 190 L98 206 L106 156 L106 452 C106 462 112 466 122 466 L278 466 C288 466 294 462 294 452 L294 156 L302 206 L354 190 L320 82 L262 58 L232 92 L200 130 L168 92 Z" fill="#33536e"/>
+  <path d="M168 92 L200 130 L196 466 L160 466 L166 160 Z" fill="#2a4359"/>
+  <path d="M232 92 L200 130 L204 466 L240 466 L234 160 Z" fill="#2a4359"/>
+  <rect x="120" y="240" width="52" height="14" rx="4" fill="#22384c"/>
+  <rect x="228" y="240" width="52" height="14" rx="4" fill="#22384c"/>
+  <circle cx="200" cy="180" r="5" fill="#c8a24a"/><circle cx="200" cy="240" r="5" fill="#c8a24a"/>
+  <circle cx="200" cy="300" r="5" fill="#c8a24a"/><circle cx="200" cy="360" r="5" fill="#c8a24a"/>
+  <circle cx="200" cy="420" r="5" fill="#c8a24a"/>
+  <path d="M106 200 L294 200" stroke="#22384c" stroke-width="4" stroke-dasharray="10 8"/>
+</svg>

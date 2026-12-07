@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 520">
+  <!-- midi dress, flat garment illustration -->
+  <path d="M168 56 C168 84 178 96 200 96 C222 96 232 84 232 56 L252 52 C262 90 268 118 262 150 L292 452 C294 464 288 470 276 470 L124 470 C112 470 106 464 108 452 L138 150 C132 118 138 90 148 52 Z" fill="#c1553b"/>
+  <path d="M138 150 L262 150 L268 196 L132 196 Z" fill="#a84630"/>
+  <path d="M160 470 L168 240 M200 470 L200 240 M240 470 L232 240" stroke="#a84630" stroke-width="5" opacity="0.6"/>
+  <circle cx="200" cy="120" r="6" fill="#e8c87a"/>
+  <path d="M150 60 C170 44 230 44 250 60" stroke="#a84630" stroke-width="6" fill="none"/>
+</svg>
