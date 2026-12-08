@@ -1,0 +1,21 @@
+# PasUkuran — Netlify deploy config
+# Static SPA from app/public + serverless functions as the try-on proxy.
+# The Clothsy API key (when issued) lives ONLY as a Netlify site env var
+# CLOTHSY_API_KEY — never in browser code, never committed (see PLAN.md).
+# Functions reuse the exact same adapter seam as the local Node server
+# (app/adapter/), so mock -> real flips by env var alone.
+
+[build]
+  publish = "app/public"
+  functions = "netlify/functions"
+
+# API routes served by the serverless proxy (same paths the SPA already calls).
+[[redirects]]
+  from = "/api/tryon"
+  to = "/.netlify/functions/tryon"
+  status = 200
+
+[[redirects]]
+  from = "/api/health"
+  to = "/.netlify/functions/health"
+  status = 200

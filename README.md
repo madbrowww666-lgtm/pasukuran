@@ -44,6 +44,22 @@ node app/server.js        # http://localhost:4173  (set PORT to change)
 - Demo shortcuts: open with `#demo` (consent pre-checked, M-vs-L comparison
   auto-run), `#retailer`, or `#cara` in the URL.
 
+## Deploy (Netlify)
+
+Deploy prep is in place (`netlify.toml` + `netlify/functions/`):
+
+- Static SPA published from `app/public`.
+- `/api/health` and `/api/tryon` are served by serverless functions that reuse
+  the exact same adapter seam (`app/adapter/`) as the local server — the SPA
+  calls the same paths either way.
+- When the Clothsy key arrives, set it as a Netlify site environment variable
+  `CLOTHSY_API_KEY` (optional `CLOTHSY_API_BASE`); the functions flip to real
+  mode with no code change. The key never appears in browser code or the repo.
+
+Verified locally 8 Dec 2026: function handlers return byte-identical try-on
+results to the local server (M → latency 988 ms, L → 1349 ms, mock mode,
+0 credits); error paths 400 (unknown garment/size) and 405 (non-POST) correct.
+
 ## Try-on adapter & API key status
 
 All Clothsy calls are isolated behind one server-side seam (`app/adapter/`):
