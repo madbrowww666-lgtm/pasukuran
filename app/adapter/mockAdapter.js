@@ -20,6 +20,23 @@ function stableHash(str) {
 class MockClothsyAdapter {
   constructor() { this.mode = 'mock'; }
 
+  /* Antarmuka start/poll yang sama dengan adapter asli: mock selalu selesai
+   * seketika, jadi klien tidak perlu polling. */
+  async startTryOn(req) {
+    const result = await this.tryOn(req);
+    return {
+      mode: 'mock', status: 'success', tryonId: null, personImageId: null,
+      creditsUsed: 0, latencyMs: result.latencyMs, renderSpec: result.renderSpec
+    };
+  }
+
+  async getTryOn() {
+    const err = new Error('Mode mock tidak punya try-on async untuk di-poll.');
+    err.code = 'CLOTHSY_NOT_FOUND';
+    err.httpStatus = 404;
+    throw err;
+  }
+
   /**
    * @param {{personRef:string, garmentId:string, garmentImage:string, size:string}} req
    * @returns {Promise<{mode:string, creditsUsed:number, latencyMs:number, renderSpec:Object}>}
@@ -39,7 +56,9 @@ class MockClothsyAdapter {
         size,
         scale,                             // garment overlay width multiplier for this size
         frameColor: FRAME_BY_SIZE[size] || '#0f766e',
-        label: 'Ukuran ' + size + ' \u00b7 MOCK'
+        label: 'Ukuran ' + size + ' \u00b7 MOCK',
+        aiGenerated: false,
+        aiDisclosure: 'Render mock lokal (komposit kanvas), bukan hasil AI dan bukan foto asli.'
       }
     };
   }

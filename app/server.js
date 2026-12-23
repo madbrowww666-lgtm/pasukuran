@@ -4,22 +4,29 @@
  * Run:  node app/server.js        (PORT env optional, default 4173)
  *
  * Serves the SPA from public/ and exposes:
- *   GET  /api/health  -> { ok, mode }            (mode = 'mock' | 'real')
- *   POST /api/tryon   -> ClothsyAdapter.tryOn()  (the ONLY try-on seam)
- *        body: { personRef: 'sample'|'upload', garmentId, size }
+ *   GET  /api/health        -> { ok, mode }   (mode = 'mock' | 'real')
+ *   POST /api/tryon         -> adapter.startTryOn() (mock: success seketika;
+ *                              real: pending + tryonId, klien yang polling)
+ *        body: { personRef:'sample'|'upload', garmentId, size, consent:true,
+ *                personPhotoDataUrl?, personImageId? }
+ *   GET  /api/tryon?id=..   -> adapter.getTryOn() (status try-on asli)
  *
- * The Clothsy API key (when it arrives) lives ONLY here, via env
- * CLOTHSY_API_KEY — never in browser code (see adapter/clothsyAdapter.js).
+ * The Clothsy API key lives ONLY here, via env CLOTHSY_API_KEY — never in
+ * browser code (see adapter/clothsyAdapter.js). Without the key the app runs
+ * in mock mode and spends zero credits. Credit usage is recorded via
+ * adapter/creditLog.js (set CLOTHSY_CREDIT_LOG_PATH to append KREDIT_LOG.md).
  */
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { createClothsyAdapter } = require('./adapter/clothsyAdapter');
-const DATA = require('./public/data.js');
+const { handleTryonPost, handleTryonGet, errorStatus } = require('./adapter/tryonRequest');
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const PORT = process.env.PORT || 4173;
 const adapter = createClothsyAdapter(process.env);
+// Foto orang (JPEG/PNG <=4 MB) dikirim sebagai data URL base64 (~5,5 MB).
+const MAX_BODY_BYTES = 8 * 1024 * 1024;
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -44,24 +51,28 @@ const server = http.createServer((req, res) => {
     return sendJson(res, 200, { ok: true, mode: adapter.mode, app: 'PasUkuran' });
   }
 
+  if (url.pathname === '/api/tryon' && req.method === 'GET') {
+    handleTryonGet(adapter, Object.fromEntries(url.searchParams))
+      .then(result => sendJson(res, 200, result))
+      .catch(err => sendJson(res, errorStatus(err), { error: err.message, code: err.code || null }));
+    return;
+  }
+
   if (url.pathname === '/api/tryon' && req.method === 'POST') {
     let raw = '';
-    req.on('data', c => { raw += c; if (raw.length > 1e5) req.destroy(); });
+    let tooBig = false;
+    req.on('data', c => {
+      raw += c;
+      if (raw.length > MAX_BODY_BYTES) { tooBig = true; req.destroy(); }
+    });
     req.on('end', async () => {
+      if (tooBig) return;
       try {
         const body = JSON.parse(raw || '{}');
-        const garment = DATA.GARMENTS.find(g => g.id === body.garmentId);
-        if (!garment) return sendJson(res, 400, { error: 'garmentId tidak dikenal' });
-        if (!garment.sizes[body.size]) return sendJson(res, 400, { error: 'ukuran tidak tersedia untuk produk ini' });
-        const result = await adapter.tryOn({
-          personRef: body.personRef === 'upload' ? 'upload' : 'sample',
-          garmentId: garment.id,
-          garmentImage: garment.image,
-          size: body.size
-        });
+        const result = await handleTryonPost(adapter, body, process.env);
         return sendJson(res, 200, result);
       } catch (err) {
-        return sendJson(res, err.code === 'CLOTHSY_NOT_IMPLEMENTED' ? 501 : 500, { error: err.message });
+        return sendJson(res, errorStatus(err), { error: err.message, code: err.code || null });
       }
     });
     return;

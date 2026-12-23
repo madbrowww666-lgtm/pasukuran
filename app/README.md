@@ -1,37 +1,32 @@
-# PasUkuran — app
+# PasUkuran — Stop Bracketing. Buy One Size, Once.
 
-Dual-Size Try-On Comparison + Fit Confidence Score + Retailer Return-Risk Panel.
-HackTheFashion Global'26 (Devpost), Track: Try-On Commerce. Concept locked by Mad, 8 Dec 2026 (see ../PLAN.md).
+**Live demo:** https://pasukuran.netlify.app · HackTheFashion Global'26 · Try-On Commerce · Clothsy AI
 
-## Run (one command, zero dependencies — Node only)
+24.4% of online apparel orders come back (Coresight). 53% of retailers name size/fit the #1
+return reason. 26% of apparel/footwear purchases contain a bracketed item — buy M and L,
+return one (NRF/Happy Returns). PasUkuran attacks bracketing directly.
 
+## The Size Duel
+Both candidate sizes try on your photo via the **Clothsy AI try-on API** (exactly 2 calls per
+decision), while a **deterministic Fit Confidence Score** cross-examines every centimetre:
+ease bands per zone (chest 8–12, waist 6–10, shoulder 1–3, length 0–4 cm), −6 pts/cm outside,
+weights .35/.25/.25/.15 — adjusted for fit preference (slim/regular/relaxed), fabric stretch,
+and wash shrinkage. Same inputs → same verdict, forever. Every lost point names its zone.
+
+Plus: **Favourite-Shirt Anchor** (garment-vs-garment for people who don't know their cm),
+**Bracket Tax** calculator, **Size Passport** (US/EU/UK/Asia + downloadable card),
+**Retailer War Room** (return-risk heatmap, what-if projection, CSV export),
+**voice verdict + high-contrast + big-text** accessibility, and an explicit **AI Guardrails**
+panel (consent, 18+, AI-generated labelling, no silent fallback, credit budget).
+
+## Run it
+```bash
+node app/server.js          # http://localhost:4173 — mock mode, 0 credits
+CLOTHSY_API_KEY=... node app/server.js   # real Clothsy mode (key server-side only)
+node app/test/fit.test.js && node app/test/realAdapter.test.js
 ```
-node app/server.js          # http://localhost:4173  (PORT env to change)
-```
-
-## Modes
-
-- **Mock (default):** no `CLOTHSY_API_KEY` in env → `MockClothsyAdapter`.
-  Deterministic local stand-in (canvas composite, size-labelled frame), 0 credits spent.
-- **Real:** set `CLOTHSY_API_KEY` in the server environment → `RealClothsyAdapter`
-  (stub until the key arrives; the real HTTP call is implemented inside
-  `adapter/realAdapter.js` only — nothing else changes).
-
-## Layout
-
-- `server.js` — static SPA + `GET /api/health` + `POST /api/tryon` (the only try-on seam).
-- `adapter/` — `clothsyAdapter.js` (factory/interface), `mockAdapter.js`, `realAdapter.js`.
-- `public/` — SPA: `index.html`, `styles.css`, `app.js`, plus shared modules
-  `fitScore.js` (deterministic Fit Confidence Score) and `data.js` (catalog + retailer demo data),
-  and `assets/` (sample person + garment SVGs).
-- `test/fitScore.test.js` — unit checks: `node app/test/fitScore.test.js`.
-
-## Demo affordances (URL hashes)
-
-- `#demo` — shopper tab with consent pre-checked and the M-vs-L comparison auto-run (for QC + demo recording).
-- `#retailer` / `#cara` — open directly on those tabs.
-
-## Credit budget (hard rule)
-
-100 Clothsy credits total; max 15–20 for our testing + demo recording; 80+ reserved
-for judges. Every spend is logged in `../KREDIT_LOG.md`. Mock mode spends nothing.
+Zero dependencies. Deploy: Netlify static + serverless functions (`netlify.toml`),
+reusing the exact same adapter seam (`app/adapter/`): `POST /images` → `POST /tryons`
+(Idempotency-Key + consent) → client polling. Credit discipline: max 15–20 of 100 credits
+for our testing/demo, 80+ reserved for judges; every finished try-on is credit-logged.
+Demo product/model photos are AI-generated and labelled in the UI.

@@ -1,43 +1,47 @@
 'use strict';
 /*
- * Netlify Function: POST /api/tryon (via redirect in netlify.toml).
+ * Netlify Function: /api/tryon (via redirect in netlify.toml).
  *
- * Same contract as the local Node server (app/server.js): validate garment
- * + size against the catalog, then run the request through the ONE adapter
- * seam (app/adapter/) — mock while no CLOTHSY_API_KEY is set, real once
- * the key arrives as a Netlify site env var. The key never reaches the
- * browser and is never committed.
+ * Same contract as the local Node server (app/server.js), via the shared
+ * helper app/adapter/tryonRequest.js:
+ *   POST -> adapter.startTryOn()  (mock: success seketika; real: pending)
+ *   GET ?id=.. -> adapter.getTryOn() (klien polling status try-on asli)
  *
- * Response: the adapter result { mode, creditsUsed, latencyMs, renderSpec }.
- * Real-adapter stub error -> 501; anything else -> 500.
+ * Polling di klien disengaja: try-on asli bisa ~30 detik, melebihi timeout
+ * fungsi serverless bila ditunggu dalam satu request.
+ *
+ * CLOTHSY_API_KEY lives ONLY as a Netlify site env var — never in browser
+ * code, never committed. Without it the function runs the mock adapter and
+ * spends zero credits. Finished real try-ons (1 credit each) are recorded
+ * by adapter/creditLog.js as structured CLOTHSY_CREDIT_USED log lines
+ * (function filesystem is ephemeral) for manual reconciliation into
+ * KREDIT_LOG.md. Also set PASUKURAN_PUBLIC_ORIGIN to the deployed origin so
+ * garment/sample photo URLs resolve for the real API.
  */
 const { createClothsyAdapter } = require('../../app/adapter/clothsyAdapter');
-const DATA = require('../../app/public/data.js');
+const { handleTryonPost, handleTryonGet, errorStatus } = require('../../app/adapter/tryonRequest');
 
 const adapter = createClothsyAdapter(process.env);
 
+function json(statusCode, obj) {
+  return {
+    statusCode,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(obj)
+  };
+}
+
 exports.handler = async (event) => {
-  if (event.httpMethod !== 'POST') {
-    return { statusCode: 405, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ error: 'method tidak diizinkan' }) };
-  }
   try {
-    const body = JSON.parse(event.body || '{}');
-    const garment = DATA.GARMENTS.find((g) => g.id === body.garmentId);
-    if (!garment) {
-      return { statusCode: 400, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ error: 'garmentId tidak dikenal' }) };
+    if (event.httpMethod === 'POST') {
+      const body = JSON.parse(event.body || '{}');
+      return json(200, await handleTryonPost(adapter, body, process.env));
     }
-    if (!garment.sizes[body.size]) {
-      return { statusCode: 400, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ error: 'ukuran tidak tersedia untuk produk ini' }) };
+    if (event.httpMethod === 'GET') {
+      return json(200, await handleTryonGet(adapter, event.queryStringParameters || {}));
     }
-    const result = await adapter.tryOn({
-      personRef: body.personRef === 'upload' ? 'upload' : 'sample',
-      garmentId: garment.id,
-      garmentImage: garment.image,
-      size: body.size
-    });
-    return { statusCode: 200, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(result) };
+    return json(405, { error: 'method tidak diizinkan' });
   } catch (err) {
-    const status = err.code === 'CLOTHSY_NOT_IMPLEMENTED' ? 501 : 500;
-    return { statusCode: status, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ error: err.message }) };
+    return json(errorStatus(err), { error: err.message, code: err.code || null });
   }
 };

@@ -1,131 +1,184 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PasUkuran — Bandingkan Dua Ukuran Sebelum Membeli</title>
+<title>PasUkuran — Stop Bracketing. Buy One Size, Once.</title>
+<meta name="description" content="Dual-size Clothsy try-on duel + auditable Fit Confidence Score. M or L, answered with evidence — not a guess, not a return label.">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-<header class="topbar">
-  <div class="brand">
-    <span class="logo">Pas<span>Ukuran</span></span>
-    <span class="tagline">Bandingkan dua ukuran. Beli yang pas.</span>
-  </div>
-  <span id="modeBadge" class="badge badge-mock">Mode: …</span>
+<a class="skip" href="#arena">Skip to the size duel</a>
+<header class="top">
+  <div class="logo">PAS<span>UKURAN</span></div>
+  <div class="top-meta"><span id="modeBadge" class="badge">checking try-on engine…</span>
+  <button id="contrastBtn" class="mini" aria-pressed="false">High contrast</button>
+  <button id="bigBtn" class="mini" aria-pressed="false">Big text</button></div>
 </header>
 
-<nav class="tabs" role="tablist">
-  <button class="tab active" data-tab="belanja" role="tab">Belanja — Banding Ukuran</button>
-  <button class="tab" data-tab="retailer" role="tab">Retailer — Risiko Retur</button>
-  <button class="tab" data-tab="cara" role="tab">Cara Kerja &amp; API</button>
+<section class="hero">
+  <p class="kicker">HackTheFashion Global'26 · Try-On Commerce · powered by Clothsy AI</p>
+  <h1>STOP<br>BRACKETING.<br><em>BUY ONE SIZE, ONCE.</em></h1>
+  <p class="sub">You order M <b>and</b> L. You return one. Your money sits in a warehouse for two weeks.
+  PasUkuran ends that ritual: both sizes try on <b>your</b> photo via Clothsy, a deterministic
+  Fit Confidence Score cross-examines every centimetre, and one size walks away the winner.</p>
+  <div class="stats" role="list">
+    <div role="listitem"><b>24.4%</b><span>of online apparel orders come back (Coresight)</span></div>
+    <div role="listitem"><b>53%</b><span>of retailers name size/fit the #1 return reason</span></div>
+    <div role="listitem"><b>26%</b><span>of apparel &amp; footwear buys contain a bracketed item (NRF)</span></div>
+    <div role="listitem"><b>51%</b><span>of Gen Z shoppers admit they bracket</span></div>
+  </div>
+  <p class="src">Sources: Coresight Research; NRF / Happy Returns 2025. Demo product &amp; model photos are AI-generated and labelled.</p>
+</section>
+
+<nav class="tabs" role="tablist" aria-label="PasUkuran tools">
+  <button role="tab" aria-selected="true" data-tab="duel">⚔ Size Duel</button>
+  <button role="tab" aria-selected="false" data-tab="anchor">♥ Favourite-Shirt Anchor</button>
+  <button role="tab" aria-selected="false" data-tab="passport">✈ Size Passport</button>
+  <button role="tab" aria-selected="false" data-tab="war">▦ Retailer War Room</button>
+  <button role="tab" aria-selected="false" data-tab="guard">⛨ AI Guardrails</button>
 </nav>
 
-<main>
-  <!-- ============ TAB BELANJA ============ -->
-  <section id="tab-belanja" class="panel active">
-    <div class="grid">
-      <div class="card controls">
-        <h2>1 · Pilih produk</h2>
-        <div id="garmentList" class="garment-list"></div>
+<main id="arena">
+<!-- ============ DUEL ============ -->
+<section id="tab-duel" class="panel">
+  <h2>1 · Pick the garment</h2>
+  <div id="catalog" class="catalog"></div>
 
-        <h2>2 · Foto &amp; ukuran tubuhmu</h2>
-        <label class="field">Preset tubuh
-          <select id="bodyPreset"></select>
-        </label>
-        <div class="measure-grid">
-          <label class="field">Dada (cm)<input type="number" id="mChest" step="0.5" min="50" max="200"></label>
-          <label class="field">Pinggang (cm)<input type="number" id="mWaist" step="0.5" min="40" max="200"></label>
-          <label class="field">Bahu (cm)<input type="number" id="mShoulder" step="0.5" min="25" max="90"></label>
-          <label class="field">Panjang badan (cm)<input type="number" id="mLength" step="0.5" min="40" max="120"></label>
-        </div>
-        <label class="field">Foto diri (opsional — kosongkan untuk model contoh)
-          <input type="file" id="photoInput" accept="image/*">
-        </label>
-        <label class="consent"><input type="checkbox" id="consentBox">
-          Saya menyetujui foto ini dipakai untuk try-on di PasUkuran.</label>
-
-        <h2>3 · Dua ukuran yang dibandingkan</h2>
-        <div class="size-pick">
-          <label class="field">Ukuran A<select id="sizeA"></select></label>
-          <span class="vs">vs</span>
-          <label class="field">Ukuran B<select id="sizeB"></select></label>
-        </div>
-        <button id="compareBtn" class="primary" disabled>Bandingkan Dua Ukuran</button>
-        <p class="hint">Tombol aktif setelah persetujuan foto dicentang.</p>
-      </div>
-
-      <div class="card results">
-        <h2>Hasil perbandingan</h2>
-        <div id="emptyState" class="empty">Belum ada perbandingan. Pilih produk, centang persetujuan, lalu klik tombol bandingkan.</div>
-        <div id="compareWrap" class="compare-wrap hidden">
-          <div class="side">
-            <canvas id="canvasA" width="400" height="520"></canvas>
-            <div id="scoreA"></div>
-          </div>
-          <div class="side">
-            <canvas id="canvasB" width="400" height="520"></canvas>
-            <div id="scoreB"></div>
-          </div>
-        </div>
-        <div id="recommendation" class="recommendation hidden"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ TAB RETAILER ============ -->
-  <section id="tab-retailer" class="panel">
+  <h2>2 · Your body, your rules</h2>
+  <div class="grid2">
     <div class="card">
-      <h2>Panel Risiko Retur per Produk &amp; Ukuran <span class="demo-tag">data demo</span></h2>
-      <p class="hint">Agregat sesi try-on PasUkuran: ukuran dengan banyak sesi skor fit rendah terbukti paling sering diretur.
-      Arahkan pembeli ke ukuran berskor tinggi = retur turun sebelum terjadi.</p>
-      <div class="table-wrap">
-        <table id="riskTable">
-          <thead><tr><th>Produk</th><th>Ukuran</th><th>Sesi</th><th>Sesi skor fit &lt; 70</th><th>Tingkat retur</th><th>Risiko</th></tr></thead>
-          <tbody></tbody>
-        </table>
+      <label>Preset <select id="preset"><option value="man">Sample man</option><option value="woman">Sample woman</option><option value="custom">Custom (type below)</option></select></label>
+      <div class="measures">
+        <label>Chest cm <input id="m-chest" type="number" min="60" max="160" value="96"></label>
+        <label>Waist cm <input id="m-waist" type="number" min="50" max="160" value="84"></label>
+        <label>Shoulder cm <input id="m-shoulder" type="number" min="30" max="70" value="45"></label>
+        <label>Length ref cm <input id="m-length" type="number" min="40" max="110" value="68"></label>
       </div>
+      <fieldset><legend>How do you like it to fit?</legend>
+        <label><input type="radio" name="pref" value="slim"> Slim</label>
+        <label><input type="radio" name="pref" value="regular" checked> Regular</label>
+        <label><input type="radio" name="pref" value="relaxed"> Relaxed</label>
+      </fieldset>
+      <p id="fabricNote" class="note"></p>
     </div>
-
     <div class="card">
-      <h2>Kalkulator Estimasi Penghematan Retur</h2>
-      <div class="measure-grid">
-        <label class="field">Order per bulan<input type="number" id="cOrders" value="10000" min="0"></label>
-        <label class="field">Tingkat retur saat ini (%)<input type="number" id="cReturnRate" value="24" step="0.5" min="0" max="100"></label>
-        <label class="field">Porsi retur karena ukuran (%)<input type="number" id="cSizeShare" value="65" step="1" min="0" max="100"></label>
-        <label class="field">Retur ukuran yang bisa dicegah skor fit (%)<input type="number" id="cEffect" value="30" step="1" min="0" max="100"></label>
-        <label class="field">Biaya rata-rata per retur ($)<input type="number" id="cCost" value="8" step="0.5" min="0"></label>
+      <label class="file">Your photo (JPEG/PNG, stays yours)
+        <input id="photo" type="file" accept="image/jpeg,image/png"></label>
+      <p class="note">No photo? The AI-generated sample model duels for you. Your photo is sent only to Clothsy for the try-on you start; PasUkuran stores no copy.</p>
+      <label class="consent"><input id="consent" type="checkbox"> I confirm this is my own photo (or I have the adult subject's permission), the subject is 18+, and I consent to AI try-on. I understand results are AI-generated previews, not a fit guarantee.</label>
+      <div class="sizepick">
+        <label>Contender A <select id="sizeA"></select></label><span class="vs">VS</span>
+        <label>Contender B <select id="sizeB"></select></label>
       </div>
-      <div id="calcOut" class="calc-out"></div>
-      <p class="hint">Rumus: retur dicegah/bulan = order × tingkat retur × porsi ukuran × efektivitas. Penghematan = retur dicegah × biaya per retur. Semua angka dihitung lokal &amp; deterministik.</p>
+      <button id="duelBtn" class="cta" disabled>⚔ RUN THE DUEL — 2 Clothsy try-ons</button>
+      <p id="duelStatus" class="note" aria-live="polite"></p>
     </div>
-  </section>
+  </div>
 
-  <!-- ============ TAB CARA KERJA ============ -->
-  <section id="tab-cara" class="panel">
-    <div class="card prose">
-      <h2>Cara kerja PasUkuran</h2>
-      <ol>
-        <li>Pembeli memilih produk, memberi foto diri (dengan persetujuan) dan ukuran tubuh.</li>
-        <li>Dua ukuran dirender berdampingan lewat <b>Clothsy AI try-on API</b> (adapter server-side; kunci API tidak pernah ada di browser).</li>
-        <li><b>Skor Keyakinan Ukuran</b> dihitung deterministik dari selisih ukuran garment vs tubuh per zona (dada, pinggang, bahu, panjang) — tanpa LLM, tanpa acak: input sama, skor sama.</li>
-        <li>Retailer melihat risiko retur per ukuran dan proyeksi penghematan bila pembeli diarahkan ke ukuran berskor tinggi.</li>
-      </ol>
-      <h2>Status adapter</h2>
-      <p id="adapterStatus">Memeriksa…</p>
-      <p>Mode <b>mock</b> memakai stand-in lokal deterministik (komposit kanvas berlabel ukuran) dan <b>tidak membakar kredit API</b>.
-      Saat kunci Clothsy tiba, server membaca <code>CLOTHSY_API_KEY</code> dari environment dan adapter otomatis beralih ke mode real — perubahan hanya di folder <code>app/adapter/</code>.</p>
-      <h2>Anggaran kredit API</h2>
-      <p>Total 100 kredit try-on: maksimal 15–20 untuk pengujian kami + rekaman demo; 80+ dicadangkan untuk pengujian juri.
-      Setiap pemakaian dicatat di <code>KREDIT_LOG.md</code>. Status saat ini: kunci <b>belum tiba</b>, terpakai 0.</p>
+  <div id="scoreboard"></div>
+  <div id="verdict" aria-live="polite"></div>
+
+  <div class="card tax">
+    <h3>🧾 Your bracket tax</h3>
+    <div class="measures">
+      <label>Item price $ <input id="tax-price" type="number" value="49" min="1"></label>
+      <label>Return fee $ <input id="tax-fee" type="number" value="6" min="0"></label>
+      <label>Refund wait days <input id="tax-days" type="number" value="14" min="1"></label>
+      <label>Brackets / year <input id="tax-times" type="number" value="8" min="1"></label>
     </div>
-  </section>
+    <p id="taxLine" class="bigline"></p>
+  </div>
+</section>
+
+<!-- ============ ANCHOR ============ -->
+<section id="tab-anchor" class="panel" hidden>
+  <h2>Don't know your measurements? Measure the shirt that already fits.</h2>
+  <p class="sub2">Lay your favourite shirt flat. Type its chest / waist / shoulder / length in cm.
+  We compare the candidate size against <b>that shirt</b> — garment vs garment, no body maths, no guessing.</p>
+  <div class="grid2">
+    <div class="card"><h3>Your favourite (cm)</h3><div class="measures">
+      <label>Chest <input id="a-chest" type="number" value="106"></label>
+      <label>Waist <input id="a-waist" type="number" value="92"></label>
+      <label>Shoulder <input id="a-shoulder" type="number" value="46.5"></label>
+      <label>Length <input id="a-length" type="number" value="72"></label></div></div>
+    <div class="card"><h3>Candidate</h3>
+      <label>Garment <select id="anchorGarment"></select></label>
+      <label>Size <select id="anchorSize"></select></label>
+      <div id="anchorOut"></div></div>
+  </div>
+</section>
+
+<!-- ============ PASSPORT ============ -->
+<section id="tab-passport" class="panel" hidden>
+  <h2>One body. Five sizing languages. Zero translation errors.</h2>
+  <p class="sub2">An M in Jakarta is not an M in Berlin. Your Size Passport converts your chest measurement
+  across systems (generic conversion, always check the brand's own chart — which is exactly why the Duel exists).</p>
+  <div class="card">
+    <label>Chest cm <input id="p-chest" type="number" value="96" min="60" max="160"></label>
+    <div id="passportOut" class="passport"></div>
+    <button id="passportDl" class="cta small">⬇ Download my Size Passport card</button>
+    <canvas id="passportCanvas" width="1000" height="560" hidden></canvas>
+  </div>
+</section>
+
+<!-- ============ WAR ROOM ============ -->
+<section id="tab-war" class="panel" hidden>
+  <h2>Retailer War Room — see the return before it ships</h2>
+  <p class="sub2">Every low-confidence session is a return warming up. Heatmap = demo session data (labelled, not measured sales).
+  The what-if calculator runs on <b>your</b> assumptions — change them and watch the projection move.</p>
+  <div id="heatmap"></div>
+  <div class="card">
+    <h3>What-if: fit guidance switched on</h3>
+    <div class="measures">
+      <label>Orders / month <input id="w-orders" type="number" value="10000"></label>
+      <label>Return rate % <input id="w-return" type="number" value="24"></label>
+      <label>Size-related share % <input id="w-share" type="number" value="65"></label>
+      <label>Guidance effectiveness % <input id="w-eff" type="number" value="30"></label>
+      <label>Cost per return $ <input id="w-cost" type="number" value="8"></label>
+    </div>
+    <p id="warOut" class="bigline"></p>
+    <button id="csvBtn" class="cta small">⬇ Export heatmap CSV</button>
+  </div>
+</section>
+
+<!-- ============ GUARDRAILS ============ -->
+<section id="tab-guard" class="panel" hidden>
+  <h2>AI Guardrails — what the machine may and may not do</h2>
+  <div class="grid2">
+    <div class="card guard-yes"><h3>✓ The AI may</h3><ul>
+      <li>Render the garment you picked, in the two sizes you picked, on the photo you consented to.</li>
+      <li>Report its own latency and mode (real API vs local mock) on every result.</li>
+      <li>Fail loudly with the API's real error — never silently fake a result.</li></ul></div>
+    <div class="card guard-no"><h3>✕ The AI may not</h3><ul>
+      <li>Run without explicit consent, or on anyone under 18.</li>
+      <li>Promise fit. A try-on is a visual preview; the centimetre score is the evidence.</li>
+      <li>Keep your photo. PasUkuran stores no copy; the API key never reaches your browser.</li>
+      <li>Spend credits behind your back: one duel = exactly 2 try-ons, budgeted and logged.</li></ul></div>
+  </div>
+  <div class="card">
+    <h3>Credit discipline (real numbers)</h3>
+    <p>Clothsy granted 100 try-on credits. Our rule: <b>max 15–20</b> for our testing + demo video,
+    <b>80+ reserved for judges</b>. Mock mode spends zero. Every finished real try-on emits a structured credit-log line.</p>
+    <div class="meter" aria-label="Credit budget meter"><div style="width:20%"></div><span>our cap 20</span><span class="r">judges' reserve 80+</span></div>
+    <h3>How Clothsy is used (not a thin wrapper)</h3>
+    <ol>
+      <li><b>Two calls per decision</b> — one per contender size — because shoppers decide comparatively.</li>
+      <li>Server-side adapter: <code>POST /images</code> → <code>POST /tryons</code> (Idempotency-Key + consent) → client polling. Key lives only in server env.</li>
+      <li>A deterministic measurement score is layered over the picture, so "looks good" must survive "fits, and here's why".</li>
+      <li>The same size signal feeds the retailer heatmap — shopper confidence becomes inventory intelligence.</li>
+    </ol>
+    <p id="healthLine" class="note"></p>
+  </div>
+</section>
 </main>
 
-<footer>PasUkuran · HackTheFashion Global'26 (Devpost) · Track: Try-On Commerce · Prototipe adapter/mock</footer>
-
-<script src="/fitScore.js"></script>
+<footer>
+  <p><b>PasUkuran</b> — Indonesian for "the right size". Built for HackTheFashion Global'26 (Try-On Commerce).
+  Fit score is a pure function: ease bands chest 8–12 · waist 6–10 · shoulder 1–3 · length 0–4 cm, −6 pts/cm outside, weights .35/.25/.25/.15, adjusted for fit preference, fabric stretch and wash shrinkage.</p>
+</footer>
 <script src="/data.js"></script>
+<script src="/fit.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>
